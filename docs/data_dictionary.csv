@@ -1,0 +1,27 @@
+column_name,description,data_type,possible_values,role
+gender,Numerically encoded respondent gender indicator (no text labels provided in raw CSV),int64,"0, 1",feature
+age,Respondent age in years (3 deduplicated rows have value 100 noted as extreme outliers),int64,"14 to 100 (observed: 14, 15, 17, 18, 19, 20, 21, 22, 24, 28, 32, 36, 37, 41, 100)",feature
+stress_experience,Self-reported stress experience score on 1-5 ordinal Likert scale,int64,1 to 5,feature
+heartbeat_palpitations,Self-reported frequency/intensity of heartbeat palpitations on 1-5 ordinal Likert scale,int64,1 to 5,feature
+anxiety_tension,Self-reported anxiety and tension score on 1-5 ordinal Likert scale,int64,1 to 5,feature
+sleep_problems,Self-reported sleep problems score on 1-5 ordinal Likert scale,int64,1 to 5,feature
+restlessness,Self-reported restlessness score on 1-5 ordinal Likert scale,int64,1 to 5,feature
+headaches,Self-reported headaches score on 1-5 ordinal Likert scale,int64,1 to 5,feature
+irritability,Self-reported irritability score on 1-5 ordinal Likert scale,int64,1 to 5,feature
+concentration_problems,Self-reported concentration problems score on 1-5 ordinal Likert scale,int64,1 to 5,feature
+sadness_low_mood,Self-reported sadness or low mood score on 1-5 ordinal Likert scale,int64,1 to 5,feature
+health_issues,Self-reported health issues score on 1-5 ordinal Likert scale,int64,1 to 5,feature
+loneliness_isolation,Self-reported loneliness or isolation score on 1-5 ordinal Likert scale,int64,1 to 5,feature
+academic_overload,Self-reported academic overload score on 1-5 ordinal Likert scale,int64,1 to 5,feature
+peer_competition,Self-reported peer competition stress score on 1-5 ordinal Likert scale,int64,1 to 5,feature
+relationship_stress,Self-reported relationship stress score on 1-5 ordinal Likert scale,int64,1 to 5,feature
+professor_difficulties,Self-reported difficulties with professors/instructors on 1-5 ordinal Likert scale,int64,1 to 5,feature
+work_environment,Self-reported work environment stress score on 1-5 ordinal Likert scale,int64,1 to 5,feature
+lack_relaxation_time,Self-reported lack of relaxation time score on 1-5 ordinal Likert scale,int64,1 to 5,feature
+home_environment,Self-reported home environment stress score on 1-5 ordinal Likert scale,int64,1 to 5,feature
+low_academic_confidence,Self-reported low academic confidence score on 1-5 ordinal Likert scale,int64,1 to 5,feature
+subject_confidence,Self-reported subject confidence score on 1-5 ordinal Likert scale,int64,1 to 5,feature
+academic_conflicts,Self-reported academic conflicts score on 1-5 ordinal Likert scale,int64,1 to 5,feature
+class_attendance,Self-reported class attendance indicator on 1-5 ordinal Likert scale,int64,1 to 5,feature
+weight_changes,Self-reported weight changes score on 1-5 ordinal Likert scale,int64,1 to 5,feature
+stress_type,Numerically encoded stress classification target (no text labels provided in raw CSV),int64,"0, 1, 2",target
