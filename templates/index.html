@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mental Health &amp; Stress Prediction | Applied Data Science</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-brand">
+        <div class="brand-badge">ADS</div>
+        <div>
+          <div class="brand-title">Stress Analytics</div>
+          <div class="brand-sub">Unified ML Pipeline</div>
+        </div>
+      </div>
+
+      <nav class="nav-list" aria-label="Dashboard Sections">
+        <button class="nav-item active" data-section="overview">1. Overview</button>
+        <button class="nav-item" data-section="dataset">2. Dataset Information</button>
+        <button class="nav-item" data-section="preprocessing">3. Data Preprocessing</button>
+        <button class="nav-item" data-section="eda">4. Exploratory Data Analysis</button>
+        <button class="nav-item" data-section="classification">5. Classification Models</button>
+        <button class="nav-item" data-section="clustering">6. Clustering Analysis</button>
+        <button class="nav-item" data-section="insights">7. Insights &amp; Recommendations</button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="meta-pill">
+          <span class="meta-label">Source</span>
+          <span class="meta-value" id="sidebar-source">stress_dataset.xlsx</span>
+        </div>
+        <div class="meta-pill">
+          <span class="meta-label">SHA-256</span>
+          <span class="meta-value mono" id="sidebar-sha">—</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="main-area">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="menu-toggle" id="menu-toggle" aria-label="Toggle Menu">&#9776;</button>
+          <div>
+            <h1 class="page-title">Mental Health &amp; Stress Prediction</h1>
+            <p class="page-subtitle">Applied Data Science Project &mdash; Working Professionals &amp; Students</p>
+          </div>
+        </div>
+
+        <div class="topbar-actions">
+          <div class="refresh-meta">
+            <span class="refresh-label">Last Refreshed (UTC):</span>
+            <span class="refresh-time mono" id="refresh-timestamp">Loading...</span>
+          </div>
+          <button class="btn btn-primary" id="refresh-btn" type="button">
+            <span id="refresh-btn-text">Refresh Data</span>
+          </button>
+          <button class="btn btn-secondary" id="theme-toggle" type="button" aria-label="Toggle Light/Dark Mode">
+            <span id="theme-label">Dark Mode</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Academic Disclaimer -->
+      <div class="disclaimer-banner" role="note">
+        <strong>Non-Diagnostic Academic Disclaimer:</strong> {{ disclaimer }}
+      </div>
+
+      <!-- Error State Banner (shown if Excel is missing/invalid; never serves stale cache) -->
+      <div class="error-banner hidden" id="error-banner" role="alert">
+        <div>
+          <strong>Dataset Error:</strong>
+          <span id="error-message">Unable to load dataset.</span>
+        </div>
+        <button class="btn btn-secondary" id="retry-btn" type="button">Retry</button>
+      </div>
+
+      <main class="content" id="dashboard-content">
+        <!-- 1. Overview -->
+        <section class="section active" id="section-overview">
+          <div class="section-header">
+            <h2>1. Overview</h2>
+            <p>End-to-end summary of the single-source Excel pipeline, deduplication, supervised classification, and K-Means clustering.</p>
+          </div>
+
+          <div class="kpi-grid" id="overview-kpis"></div>
+
+          <div class="grid-2">
+            <div class="card">
+              <h3>Target Distribution (Deduplicated <code>stress_type</code>)</h3>
+              <p class="card-sub">Numeric class codes preserved from raw dataset (no fabricated labels).</p>
+              <div class="chart-wrap"><canvas id="chart-overview-stress"></canvas></div>
+            </div>
+            <div class="card">
+              <h3>Pipeline Architecture &amp; Data Integrity</h3>
+              <ul class="clean-list" id="overview-integrity-list"></ul>
+            </div>
+          </div>
+        </section>
+
+        <!-- 2. Dataset Information -->
+        <section class="section" id="section-dataset">
+          <div class="section-header">
+            <h2>2. Dataset Information</h2>
+            <p>Single-source-of-truth Excel metadata, PII guard audit, sample records, and full data dictionary.</p>
+          </div>
+
+          <div class="kpi-grid" id="dataset-meta-cards"></div>
+
+          <div class="card">
+            <div class="card-header-row">
+              <div>
+                <h3>Manage Responses (Editable CSV &amp; Single-Source Excel Sync)</h3>
+                <p class="card-sub">
+                  Excel-friendly CSV: <code>data/csv_editable/stress_responses.csv</code> &bull;
+                  Timestamped Backups: <code>data/backups/</code>
+                </p>
+              </div>
+              <div class="action-row">
+                <button class="btn btn-secondary" id="sync-csv-btn" type="button">Sync CSV to Excel &amp; Refresh</button>
+                <button class="btn btn-primary" id="add-record-btn" type="button">+ Add Response</button>
+              </div>
+            </div>
+
+            <div class="search-bar-row">
+              <input type="text" id="records-search" class="input-field" placeholder="Search by row index, age, gender, or stress_type..." />
+              <button class="btn btn-secondary" id="records-search-btn" type="button">Search</button>
+              <span class="muted-note" id="records-count-label"></span>
+            </div>
+
+            <div class="table-scroll" id="manage-records-table"></div>
+
+            <div class="pagination-row">
+              <button class="btn btn-secondary" id="records-prev-btn" type="button">Previous</button>
+              <span class="muted-note" id="records-page-label">Page 1 of 1</span>
+              <button class="btn btn-secondary" id="records-next-btn" type="button">Next</button>
+            </div>
+          </div>
+
+          <!-- Add / Edit Response Modal -->
+          <div class="modal-backdrop hidden" id="record-modal" role="dialog" aria-modal="true" aria-labelledby="record-modal-title">
+            <div class="modal-card">
+              <div class="card-header-row">
+                <h3 id="record-modal-title">Add New Response</h3>
+                <button class="btn btn-secondary" id="record-modal-close" type="button">&times;</button>
+              </div>
+              <p class="muted-note">All 26 numeric fields are validated (gender: 0–1, age: 1–120, Likert items: 1–5, stress_type: 0–2). Edits sync to both CSV and Excel with automatic backup.</p>
+              <div class="error-inline hidden" id="record-modal-error"></div>
+              <form id="record-form">
+                <div class="form-grid" id="record-form-fields"></div>
+                <div class="modal-footer">
+                  <button class="btn btn-secondary" id="record-modal-cancel" type="button">Cancel</button>
+                  <button class="btn btn-primary" id="record-modal-save" type="submit">Save &amp; Recompute</button>
+                </div>
+              </form>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>Sample Records (First 8 Deduplicated Rows)</h3>
+            <div class="table-scroll" id="sample-rows-table"></div>
+          </div>
+
+          <div class="card">
+            <h3>Data Dictionary (<code>docs/data_dictionary.csv</code>)</h3>
+            <div class="table-scroll" id="data-dict-table"></div>
+          </div>
+        </section>
+
+        <!-- 3. Data Preprocessing -->
+        <section class="section" id="section-preprocessing">
+          <div class="section-header">
+            <h2>3. Data Preprocessing</h2>
+            <p>Deduplication, missingness &amp; outlier audit, deterministic feature engineering, and leakage-safe train/test splitting.</p>
+          </div>
+
+          <div class="kpi-grid" id="prep-kpis"></div>
+
+          <div class="grid-2">
+            <div class="card">
+              <h3>Raw vs. Deduplicated Target Counts</h3>
+              <div class="chart-wrap"><canvas id="chart-prep-comparison"></canvas></div>
+            </div>
+            <div class="card">
+              <h3>Leakage Prevention &amp; Split Verification</h3>
+              <ul class="clean-list" id="prep-leakage-list"></ul>
+              <h4 class="sub-heading">Outlier &amp; Range Audit</h4>
+              <div id="prep-outlier-summary"></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>Engineered Composite Features (Row-Wise, Target-Free)</h3>
+            <div class="table-scroll" id="engineered-features-table"></div>
+          </div>
+        </section>
+
+        <!-- 4. Exploratory Data Analysis -->
+        <section class="section" id="section-eda">
+          <div class="section-header">
+            <h2>4. Exploratory Data Analysis</h2>
+            <p>Univariate, bivariate, and correlation analysis computed live on the deduplicated dataset.</p>
+          </div>
+
+          <div class="card">
+            <h3>Key EDA Observations</h3>
+            <ul class="clean-list" id="eda-observations"></ul>
+            <p class="muted-note" id="eda-label-note"></p>
+          </div>
+
+          <div class="grid-2">
+            <div class="card">
+              <h3>Age Distribution</h3>
+              <div class="chart-wrap"><canvas id="chart-eda-age"></canvas></div>
+            </div>
+            <div class="card">
+              <h3>Gender vs. Stress Category</h3>
+              <div class="chart-wrap"><canvas id="chart-eda-gender-stress"></canvas></div>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="card">
+              <h3>Top Correlations with <code>stress_type</code></h3>
+              <div class="chart-wrap"><canvas id="chart-eda-target-corr"></canvas></div>
+            </div>
+            <div class="card">
+              <h3>Mean Indicator Scores by Stress Class</h3>
+              <div class="chart-wrap"><canvas id="chart-eda-factor-means"></canvas></div>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="card">
+              <h3>Sleep Problems vs. Stress Category</h3>
+              <div class="chart-wrap"><canvas id="chart-eda-sleep"></canvas></div>
+            </div>
+            <div class="card">
+              <h3>Academic Overload vs. Stress Category</h3>
+              <div class="chart-wrap"><canvas id="chart-eda-overload"></canvas></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>Correlation Heatmap (Top Indicators &amp; Target)</h3>
+            <div class="table-scroll" id="eda-heatmap-grid"></div>
+          </div>
+
+          <div class="card">
+            <h3>Descriptive Statistics</h3>
+            <div class="table-scroll" id="eda-describe-table"></div>
+          </div>
+        </section>
+
+        <!-- 5. Classification Models -->
+        <section class="section" id="section-classification">
+          <div class="section-header">
+            <h2>5. Classification Models</h2>
+            <p>Logistic Regression, Random Forest, and RBF SVM trained on the shared leakage-safe 80/20 stratified split.</p>
+          </div>
+
+          <div class="kpi-grid" id="clf-kpis"></div>
+
+          <div class="grid-2">
+            <div class="card">
+              <h3>Model Comparison (Accuracy &amp; Macro Metrics)</h3>
+              <div class="chart-wrap"><canvas id="chart-clf-comparison"></canvas></div>
+            </div>
+            <div class="card">
+              <h3>Random Forest Top Feature Importances</h3>
+              <div class="chart-wrap"><canvas id="chart-clf-importance"></canvas></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>Model Evaluation Table &amp; Confusion Matrices</h3>
+            <div class="table-scroll" id="clf-metrics-table"></div>
+            <div class="cm-grid" id="clf-confusion-matrices"></div>
+          </div>
+
+          <div class="card">
+            <h3>Classification Limitations</h3>
+            <ul class="clean-list" id="clf-limitations"></ul>
+          </div>
+        </section>
+
+        <!-- 6. Clustering Analysis -->
+        <section class="section" id="section-clustering">
+          <div class="section-header">
+            <h2>6. Clustering Analysis</h2>
+            <p>K-Means clustering (K=3) on 23 standardized Likert indicators with Elbow curve, PCA 2D projection, and persona profiles.</p>
+          </div>
+
+          <div class="kpi-grid" id="cluster-kpis"></div>
+
+          <div class="grid-2">
+            <div class="card">
+              <h3>Elbow Method (WCSS vs. K)</h3>
+              <div class="chart-wrap"><canvas id="chart-cluster-elbow"></canvas></div>
+            </div>
+            <div class="card">
+              <h3>PCA 2D Cluster Projection</h3>
+              <div class="chart-wrap"><canvas id="chart-cluster-pca"></canvas></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>Cluster Persona &amp; Profile Summaries</h3>
+            <div class="persona-grid" id="cluster-personas"></div>
+          </div>
+
+          <div class="card">
+            <h3>Cluster vs. <code>stress_type</code> Crosstab</h3>
+            <div class="table-scroll" id="cluster-crosstab-table"></div>
+          </div>
+
+          <div class="card">
+            <h3>Clustering Limitations</h3>
+            <ul class="clean-list" id="cluster-limitations"></ul>
+          </div>
+        </section>
+
+        <!-- 7. Insights and Recommendations -->
+        <section class="section" id="section-insights">
+          <div class="section-header">
+            <h2>7. Insights and Recommendations</h2>
+            <p>Synthesized findings across preprocessing, EDA, supervised classification, and unsupervised clustering.</p>
+          </div>
+
+          <div class="grid-2" id="insights-findings-grid"></div>
+
+          <div class="card">
+            <h3>Actionable Recommendations</h3>
+            <div class="table-scroll" id="insights-recommendations"></div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+</body>
+</html>
